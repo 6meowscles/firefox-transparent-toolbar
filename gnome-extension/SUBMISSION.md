@@ -1,13 +1,17 @@
-# Submitting to extensions.gnome.org
+# Publishing to extensions.gnome.org
 
-Publishing is the only way to make this a one-click install. `InstallRemoteExtension`
-over D-Bus — the one path that loads an extension without a logout — accepts UUIDs
-published on [extensions.gnome.org][ego] and nothing else. Everything below is done
-except the parts that need your account.
+This extension is live at
+**<https://extensions.gnome.org/extension/10895/firefox-wallpaper-underlay/>**
+(UUID `firefox-wallpaper-underlay@6meowscles.github.io`).
+
+Publishing is what enables one-click install: `InstallRemoteExtension` over D-Bus —
+the one path that loads an extension without a logout — accepts UUIDs published on
+[extensions.gnome.org][ego] and nothing else. Because EGO does not auto-sync from
+GitHub, updates still need to be packed and uploaded manually.
 
 [ego]: https://extensions.gnome.org/
 
-## Already done
+## Checklist (already satisfied)
 
 - **UUID** is `firefox-wallpaper-underlay@6meowscles.github.io`. It has to be a domain
   you control; `@localhost` is rejected. Changing it orphaned the old install
@@ -52,13 +56,12 @@ gnome-extensions pack gnome-extension --force \
     --extra-source="$PWD/LICENSE" --out-dir=/tmp
 ```
 
-## Upload
+## Upload a new version
 
-1. Make an account at <https://extensions.gnome.org/accounts/register/>.
+1. Sign in at <https://extensions.gnome.org/>.
 2. Upload the zip at <https://extensions.gnome.org/upload/>.
-3. Wait. Review is by hand and volunteer-run — days to a few weeks is normal. You get
-   an email either way, and rejections come with the reviewer's reasoning and a
-   re-upload link.
+3. Wait for review (volunteer-run — days to a few weeks is normal). You get an email
+   either way, and rejections come with the reviewer's reasoning and a re-upload link.
 
 Uploading again with the same UUID creates a new *version* of the same extension
 rather than a second listing, so a rejection costs a re-upload, not a re-submission.

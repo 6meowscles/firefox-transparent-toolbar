@@ -3,6 +3,7 @@
 # Install the Firefox Wallpaper Underlay GNOME Shell extension.
 #
 #     ./install.sh                copy the extension in and enable it
+#     ./install.sh --remote       install from extensions.gnome.org (no logout)
 #     ./install.sh --link         symlink it instead, so edits here go live
 #     ./install.sh --uninstall    remove it again
 #     ./install.sh --pacman-hook  Arch: warn when a gnome-shell upgrade drops it
@@ -50,14 +51,16 @@ PY
 }
 
 link=0
+remote=0
 uninstall=0
 pacman_hook=0
 for arg in "$@"; do
     case $arg in
         --link)      link=1 ;;
+        --remote)    remote=1 ;;
         --uninstall) uninstall=1 ;;
         --pacman-hook) pacman_hook=1 ;;
-        -h|--help)   sed -n '3,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)   sed -n '3,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *)           die "Unknown option: $arg (try --help)" ;;
     esac
 done
@@ -140,22 +143,35 @@ ok "Session type: $session"
 
 
 # --- install --------------------------------------------------------------
-step "Installing to $dest"
-
-existed=0
-[ -e "$dest" ] && existed=1
-
-mkdir -p -- "$dest"
-rm -f -- "$dest/extension.js" "$dest/metadata.json"
-
-if [ "$link" = 1 ]; then
-    ln -s -- "$here/extension.js"  "$dest/extension.js"
-    ln -s -- "$here/metadata.json" "$dest/metadata.json"
-    ok "Symlinked (edits in $here go live at the next shell start)"
-    warn "Moving or deleting this repo will break the installed extension."
+if [ "$remote" = 1 ]; then
+    step "Installing from extensions.gnome.org"
+    command -v gdbus >/dev/null || die "gdbus is needed for --remote."
+    existed=0
+    [ -e "$dest" ] && existed=1
+    gdbus call --session \
+        --dest org.gnome.Shell.Extensions \
+        --object-path /org/gnome/Shell/Extensions \
+        --method org.gnome.Shell.Extensions.InstallRemoteExtension \
+        "$uuid" >/dev/null
+    ok "Installed and loaded $uuid via GNOME Shell"
 else
-    cp -- "$here/extension.js" "$here/metadata.json" "$dest/"
-    ok "Copied extension.js and metadata.json"
+    step "Installing to $dest"
+
+    existed=0
+    [ -e "$dest" ] && existed=1
+
+    mkdir -p -- "$dest"
+    rm -f -- "$dest/extension.js" "$dest/metadata.json"
+
+    if [ "$link" = 1 ]; then
+        ln -s -- "$here/extension.js"  "$dest/extension.js"
+        ln -s -- "$here/metadata.json" "$dest/metadata.json"
+        ok "Symlinked (edits in $here go live at the next shell start)"
+        warn "Moving or deleting this repo will break the installed extension."
+    else
+        cp -- "$here/extension.js" "$here/metadata.json" "$dest/"
+        ok "Copied extension.js and metadata.json"
+    fi
 fi
 
 
@@ -341,21 +357,25 @@ PY
 # --- what happens next ----------------------------------------------------
 step "Next"
 
-if gnome-extensions info "$uuid" >/dev/null 2>&1 && [ "$existed" = 1 ]; then
-    printf '  The shell already has this extension loaded, but it reads extension.js\n'
-    printf '  only at startup, so your changes are not live yet.\n'
-fi
+if [ "$remote" = 1 ]; then
+    printf '  Loaded in the running shell — no logout needed.\n'
+else
+    if gnome-extensions info "$uuid" >/dev/null 2>&1 && [ "$existed" = 1 ]; then
+        printf '  The shell already has this extension loaded, but it reads extension.js\n'
+        printf '  only at startup, so your changes are not live yet.\n'
+    fi
 
-case $session in
-    wayland)
-        printf '  %sLog out and back in.%s GNOME enumerates extensions only at startup and\n' "$bold" "$off"
-        printf '  ReloadExtension over D-Bus is a stub that returns "deprecated and does\n'
-        printf '  not work", so on Wayland there is no way to skip this.\n' ;;
-    x11)
-        printf '  %sRestart the shell:%s Alt+F2, type %sr%s, Enter. (X11 only.)\n' "$bold" "$off" "$bold" "$off" ;;
-    *)
-        printf '  %sLog out and back in%s to load it.\n' "$bold" "$off" ;;
-esac
+    case $session in
+        wayland)
+            printf '  %sLog out and back in.%s GNOME enumerates extensions only at startup and\n' "$bold" "$off"
+            printf '  ReloadExtension over D-Bus is a stub that returns "deprecated and does\n'
+            printf '  not work", so on Wayland there is no way to skip this.\n' ;;
+        x11)
+            printf '  %sRestart the shell:%s Alt+F2, type %sr%s, Enter. (X11 only.)\n' "$bold" "$off" "$bold" "$off" ;;
+        *)
+            printf '  %sLog out and back in%s to load it.\n' "$bold" "$off" ;;
+    esac
+fi
 
 printf '\n  Then check it took:\n'
 printf '    %sgnome-extensions info %s%s\n' "$dim" "$uuid" "$off"

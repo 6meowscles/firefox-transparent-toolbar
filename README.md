@@ -10,7 +10,7 @@ Two pieces do it together:
 
 - **`userChrome.css`** makes the Firefox toolbar band — tab strip, address bar and
   bookmarks bar — and the page area actually transparent.
-- **[A GNOME Shell extension](gnome-extension/)** puts the real desktop wallpaper
+- **[A GNOME Shell extension](gnome-extension/)** ([extensions.gnome.org](https://extensions.gnome.org/extension/10895/firefox-wallpaper-underlay/)) puts the real desktop wallpaper
   directly beneath the Firefox window, so those transparent pixels land on your
   wallpaper and not on the editor or chat window sitting behind it. Because it lives in
   the compositor, it stays aligned as you drag, resize or unmaximize the window.
@@ -106,17 +106,34 @@ load.
 
 7. **Install the extension.**
 
+   Install **Firefox Wallpaper Underlay** from
+   [extensions.gnome.org](https://extensions.gnome.org/extension/10895/firefox-wallpaper-underlay/)
+   (or via the **Extension Manager** app). It loads immediately without logging out.
+
+   Or, from the terminal (also no logout needed):
+
+   ```sh
+   gdbus call --session \
+     --dest org.gnome.Shell.Extensions \
+     --object-path /org/gnome/Shell/Extensions \
+     --method org.gnome.Shell.Extensions.InstallRemoteExtension \
+     "firefox-wallpaper-underlay@6meowscles.github.io"
+   ```
+
+   If you'd rather install from this repo locally (which also runs checks against your
+   Firefox profile for the settings above, and supports `--link` / `--pacman-hook`):
+
    ```sh
    cd gnome-extension && ./install.sh
    ```
 
-   It copies the extension in, enables it, and checks the Firefox side for the settings
-   above — each of which fails silently, so if steps 4–6 are done its checks come back
-   green. Nothing it does needs root. Options, the manual route, and what every check
-   means are in [gnome-extension/README.md](gnome-extension/README.md).
+   Options, the manual route, and what every check means are in
+   [gnome-extension/README.md](gnome-extension/README.md).
 
-8. **Log out and back in.** Not optional on Wayland: GNOME only enumerates extensions at
-   startup.
+8. **Log out and back in (local install only).** Skip this if you installed from
+   extensions.gnome.org or via `InstallRemoteExtension`. If you used `./install.sh` or
+   copied the files by hand, log out and back in: on Wayland, GNOME only enumerates
+   local extensions at startup.
 
 9. **Fully quit Firefox and start it again.** Not just closing the window — the process
    has to exit. Chrome CSS is read once, at startup.
@@ -336,7 +353,9 @@ embed step and the sidebar falls back to its scrim and goes black on hover.
    user_pref("browser.tabs.allow_transparent_browser", true);
    ```
 
-5. **Install the extension.**
+5. **Install the extension.** Either install from
+   [extensions.gnome.org](https://extensions.gnome.org/extension/10895/firefox-wallpaper-underlay/)
+   (no logout needed), or run the repo script:
 
    ```sh
    cd gnome-extension && ./install.sh
@@ -347,7 +366,8 @@ embed step and the sidebar falls back to its scrim and goes black on hover.
    `@localhost` build, it offers to remove it — a directory whose name no longer
    matches its `uuid` is a second broken extension, not dead weight.
 
-6. **Log out and back in**, then **fully quit Firefox and start it again**.
+6. **Log out and back in** (only if you used `./install.sh`), then **fully quit Firefox
+   and start it again**.
 
 7. **Check it is the real underlay.** Unmaximize the window and drag it: the wallpaper
    should *track* the window. If it stays put you are still looking at the CSS copy,

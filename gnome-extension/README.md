@@ -1,5 +1,7 @@
 # Firefox Wallpaper Underlay
 
+[![Install from GNOME Extensions](https://img.shields.io/badge/GNOME%20Extensions-10895-blue?logo=gnome)](https://extensions.gnome.org/extension/10895/firefox-wallpaper-underlay/)
+
 A GNOME Shell extension that makes the see-through toolbar show your **wallpaper**
 instead of whatever window happens to be behind Firefox — without giving up real
 transparency, and without the alignment problem that `userChrome.css`'s
@@ -73,33 +75,51 @@ wallpaper.
 
 4. **Check your shell.** `gnome-shell --version` should be 48, 49, 50 or 51.
 
-5. **Get the files.**
+5. **Install from extensions.gnome.org (recommended).** Install **Firefox Wallpaper Underlay**
+   from [extensions.gnome.org](https://extensions.gnome.org/extension/10895/firefox-wallpaper-underlay/)
+   (or via the **Extension Manager** app), or from the terminal:
+
+   ```sh
+   gdbus call --session \
+     --dest org.gnome.Shell.Extensions \
+     --object-path /org/gnome/Shell/Extensions \
+     --method org.gnome.Shell.Extensions.InstallRemoteExtension \
+     "firefox-wallpaper-underlay@6meowscles.github.io"
+   ```
+
+   This downloads, enables, and loads the extension immediately without logging out.
+
+6. **Or install from this repo locally** (for `--link`, `--pacman-hook`, offline
+   installs, or to run the Firefox profile checks):
 
    ```sh
    git clone https://github.com/6meowscles/firefox-transparent-toolbar
    cd firefox-transparent-toolbar/gnome-extension
    ```
 
-Steps 1–4 are all checked by the script, so you can equally just run it and read what
-it tells you.
+Steps 1–4 are all checked by `install.sh` (including with `--remote`), so you can equally
+just run it and read what it tells you.
 
-### Run it
+### Run it (local repo)
 
 ```sh
-./install.sh
+./install.sh              # local copy (requires logout on Wayland)
+./install.sh --remote     # install from extensions.gnome.org + run checks (no logout)
 ```
 
 If it is not executable, `chmod +x install.sh` or run `bash install.sh`.
 
-It copies the extension in, enables it, cleans up an install left under an older
-UUID, and reports on the Firefox side. Nothing it does needs root, except the opt-in
-`--pacman-hook` below.
+Without `--remote`, it copies the extension in, enables it, cleans up an install left
+under an older UUID, and reports on the Firefox side. Nothing it does needs root,
+except the opt-in `--pacman-hook` below.
 
 ### After you run it
 
-1. **Log out and back in.** Not optional on Wayland: GNOME enumerates extensions only
-   at startup, and `ReloadExtension` over D-Bus is a stub that returns "deprecated and
-   does not work". On X11 you can press Alt+F2, type `r`, Enter instead.
+1. **Log out and back in (local install only).** Skip this if you installed from
+   extensions.gnome.org or with `--remote`. For local installs on Wayland, GNOME
+   enumerates extensions only at startup, and `ReloadExtension` over D-Bus is a stub
+   that returns "deprecated and does not work". On X11 you can press Alt+F2, type `r`,
+   Enter instead.
 
 2. **Check the extension loaded.**
 
@@ -153,6 +173,7 @@ so it still checks the right one after a Refresh.
 ### Options
 
 ```sh
+./install.sh --remote       # install from extensions.gnome.org (no logout)
 ./install.sh --link         # symlink instead of copy: edits here go live
 ./install.sh --uninstall    # remove it, drop it from enabled-extensions, remove the hook
 ./install.sh --pacman-hook  # Arch and derivatives: warn when gnome-shell outgrows it
@@ -194,15 +215,17 @@ gnome-extensions enable $UUID
 
 The directory name must match `uuid` in `metadata.json` exactly, or the shell skips it.
 
-### Why there is no one-click install
+### How one-click install works
 
-The only install path that skips the logout is `InstallRemoteExtension` over D-Bus,
-and it only accepts UUIDs published on [extensions.gnome.org][ego] — the shell
-downloads and loads those itself. Publishing would make this a single click and bring
-automatic updates, at the cost of a review queue. See [SUBMISSION.md](SUBMISSION.md);
-the prep is done.
+`InstallRemoteExtension` over D-Bus only accepts UUIDs published on
+[extensions.gnome.org][ego] — the shell downloads and loads those itself without
+needing a logout, and handles updates automatically. Now that this extension is
+published at [extension 10895][ego-ext], both the website button and `./install.sh --remote`
+use that path; the local `./install.sh` copy remains for development (`--link`) and
+offline installs. See [SUBMISSION.md](SUBMISSION.md) for the packaging and release notes.
 
 [ego]: https://extensions.gnome.org/
+[ego-ext]: https://extensions.gnome.org/extension/10895/firefox-wallpaper-underlay/
 
 ## Tuning
 
