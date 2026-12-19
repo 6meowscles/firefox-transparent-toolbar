@@ -1,6 +1,6 @@
 {
   "name": "Firefox Wallpaper Underlay",
-  "description": "Paints the desktop wallpaper directly beneath the Firefox window, so a transparent toolbar shows the wallpaper instead of whatever window happens to be behind. Companion to the firefox-transparent-toolbar userChrome.css.",
+  "description": "Paints the desktop wallpaper directly beneath the browser window (Firefox, LibreWolf, Waterfox, Floorp), so a transparent toolbar shows the wallpaper instead of windows behind it. Requires the companion firefox-transparent-toolbar userChrome.css — does nothing on its own.",
   "uuid": "firefox-wallpaper-underlay@6meowscles.github.io",
   "shell-version": ["48", "49", "50", "51"],
   "url": "https://github.com/6meowscles/firefox-transparent-toolbar",

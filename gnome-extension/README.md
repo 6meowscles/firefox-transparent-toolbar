@@ -15,7 +15,7 @@ This is the recommended way to run
 together, in order. This page is the detail: how it works, what the installer checks,
 and its known limits.
 
-Tested against **GNOME Shell 50.4** and **51.0** on Wayland.
+Tested against **GNOME Shell 50.4** and **51.2** on Wayland.
 
 ## Why an extension is the only way
 

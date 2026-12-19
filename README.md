@@ -19,7 +19,7 @@ That pairing is the recommended setup and the one this README leads with. Not on
 or don't want an extension? The stylesheet works on its own too, in one of
 [two fallback modes](#without-the-extension).
 
-Written and tested against **Firefox 155 on Linux**, **GNOME Shell 50.4**, Wayland. The
+Written and tested against **Firefox 155 on Linux**, **GNOME Shell 50.4** and **51.2**, Wayland. The
 extension supports GNOME Shell 48–51.
 
 ![Firefox with a transparent toolbar floating over the desktop](assets/see-through-floating.jpg)
